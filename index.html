@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polura – every contract obligation, linked to evidence</title>
+<meta name="description" content="Polura turns public sector contracts into a register of every obligation, linked to its source clause and the evidence that shows you’re meeting it.">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --navy:#14284B;
+  --ink:#14284B;
+  --text:#1F2B3D;
+  --muted:#5A6678;
+  --rule:#D6DCE6;
+  --mark:rgba(243,216,101,.55);
+  --mark-strong:#F3D865;
+  --ok:#2E7A57;
+  --due:#A0640E;
+  --miss:#B0413A;
+  --btn-bg:#14284B;
+  --btn-text:#FFFFFF;
+  --logo-bg:#14284B;
+  --logo-border:transparent;
+  --band:#14284B;
+  --band-text:#EAF0F8;
+  --band-muted:#AEBBD0;
+  --band-rule:rgba(255,255,255,.16);
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Public Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --ease:cubic-bezier(.16,.84,.24,1);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#0C1629;
+    --surface:#13203A;
+    --ink:#E8EDF6;
+    --text:#D9E0EC;
+    --muted:#9FADC4;
+    --rule:#24324D;
+    --mark:rgba(243,216,101,.22);
+    --mark-strong:rgba(243,216,101,.45);
+    --ok:#5DBF8E;
+    --due:#E2A64B;
+    --miss:#E8796F;
+    --btn-bg:#E8EDF6;
+    --btn-text:#14284B;
+    --logo-bg:#1D3766;
+    --logo-border:rgba(255,255,255,.18);
+    --band:#081123;
+    --band-text:#E8EDF6;
+    --band-muted:#9FADC4;
+    --band-rule:rgba(255,255,255,.12);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:var(--sans);font-size:17px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:10;
+  background:color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s ease, box-shadow .4s ease;
+}
+header.scrolled{border-bottom-color:var(--rule)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{
+  display:inline-block;text-decoration:none;
+  background:var(--logo-bg);color:#FFFFFF;border:1px solid var(--logo-border);
+  font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.01em;line-height:1;
+  padding:9px 14px 10px;border-radius:3px;
+}
+.btn{
+  display:inline-block;font:inherit;font-weight:600;font-size:15px;
+  background:var(--btn-bg);color:var(--btn-text);text-decoration:none;
+  padding:11px 20px;border-radius:999px;border:0;cursor:pointer;
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(20,40,75,.6)}
+.btn.large{font-size:16px;padding:14px 26px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:start;padding:72px 0 104px}
+.hero-copy{will-change:transform, opacity}
+h1{
+  font-family:var(--serif);font-weight:500;color:var(--ink);
+  font-size:clamp(40px,5.4vw,64px);line-height:1.04;letter-spacing:-.02em;
+  margin:0 0 24px;
+}
+.lede{font-size:19px;color:var(--muted);max-width:30em;margin:0 0 32px}
+.note{font-size:14px;color:var(--muted);margin-top:16px}
+
+/* Demo: contract + register */
+.demo{display:grid;gap:16px}
+.doc{
+  background:var(--surface);border:1px solid var(--rule);border-radius:4px;
+  border-top:3px solid var(--navy);
+  padding:28px 32px 20px;
+  box-shadow:0 24px 48px -32px rgba(20,40,75,.35);
+}
+@media (prefers-color-scheme: dark){ .doc{border-top-color:#3B5A93} }
+.doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:16px}
+.doc-title{font-family:var(--serif);font-weight:600;font-size:16px;color:var(--ink)}
+.doc-tag{font-size:13px;color:var(--muted)}
+.clause{font-family:var(--serif);font-size:16px;line-height:1.75;margin:0 0 12px;display:grid;grid-template-columns:2.6em 1fr}
+.clause .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.ob{
+  font:inherit;color:inherit;border:0;padding:0 .12em;margin:0;cursor:pointer;
+  background-image:linear-gradient(var(--mark),var(--mark));
+  background-repeat:no-repeat;background-size:100% 100%;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  text-align:left;border-radius:2px;
+  transition:box-shadow .3s ease;
+}
+.ob:hover{background-image:linear-gradient(var(--mark-strong),var(--mark-strong))}
+.ob[aria-pressed="true"]{
+  background-image:linear-gradient(var(--mark-strong),var(--mark-strong));
+  box-shadow:inset 0 -2px 0 var(--ink);
+}
+.doc-hint{font-size:13px;color:var(--muted);margin:14px 0 0}
+
+.register{
+  background:var(--surface);border:1px solid var(--rule);border-radius:4px;
+  list-style:none;margin:0;padding:0;
+  box-shadow:0 24px 48px -36px rgba(20,40,75,.35);
+}
+.register-head{display:flex;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--ink)}
+.register-head span:last-child{font-weight:400;color:var(--muted)}
+.row + .row{border-top:1px solid var(--rule)}
+.row-head{
+  width:100%;font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;
+  display:grid;grid-template-columns:10px 1fr auto;gap:4px 14px;align-items:center;
+  padding:14px 20px;transition:background-color .25s ease;
+}
+.row-head:hover{background:color-mix(in srgb, var(--rule) 35%, transparent)}
+.row.open .row-head{background:color-mix(in srgb, var(--mark) 40%, transparent)}
+.dot{width:10px;height:10px;border-radius:50%;grid-row:span 2}
+.dot.ok{background:var(--ok)} .dot.due{background:var(--due)} .dot.miss{background:var(--miss)}
+.row-title{font-size:15px;font-weight:500;color:var(--ink)}
+.row-status{font-size:14px;font-weight:600;grid-row:span 2}
+.row-status.ok{color:var(--ok)} .row-status.due{color:var(--due)} .row-status.miss{color:var(--miss)}
+.row-src{font-size:13px;color:var(--muted);grid-column:2}
+.row-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.row.open .row-body{grid-template-rows:1fr}
+.row-body > div{overflow:hidden}
+.row-body p{margin:0;padding:0 20px 0 44px;font-size:14px;color:var(--muted)}
+.row-body p:first-child{padding-top:2px}
+.row-body p:last-child{padding-bottom:16px}
+.row-body strong{color:var(--ink);font-weight:600}
+
+/* Sections */
+section.block{padding:104px 0;border-top:1px solid var(--rule)}
+.split{display:grid;grid-template-columns:5fr 6fr;gap:56px}
+h2{font-family:var(--serif);font-weight:500;color:var(--ink);font-size:clamp(30px,3.6vw,42px);line-height:1.12;letter-spacing:-.015em;margin:0 0 20px}
+.prose p{margin:0 0 16px;max-width:34em}
+.prose p.muted{color:var(--muted)}
+.ledger{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-content:start}
+.ledger li{padding:13px 0;border-bottom:1px solid var(--rule);font-size:16px;color:var(--ink)}
+.ledger li:nth-child(-n+2){border-top:1px solid var(--rule)}
+
+/* Navy band */
+section.band{background:var(--band);color:var(--band-text);border-top:0}
+section.band h2{color:var(--band-text)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:step}
+.steps li{counter-increment:step;border-top:1px solid var(--band-rule);padding-top:22px;position:relative}
+.steps li::after{
+  content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--band-text);
+  transform-origin:left;transform:scaleX(var(--line,1));transition:transform 1.1s var(--ease);
+  transition-delay:calc(var(--d,0) * 140ms + 200ms);
+}
+.steps li::before{content:counter(step);font-family:var(--serif);font-size:15px;color:var(--band-muted);display:block;margin-bottom:10px}
+.steps h3{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 10px;line-height:1.25;color:var(--band-text)}
+.steps p{margin:0;color:var(--band-muted);font-size:16px}
+
+.cta .prose p{font-size:19px}
+section.band + section.block{border-top:0}
+
+footer{background:var(--band);color:var(--band-muted);padding:32px 0 40px;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer .logo{font-size:18px;padding:7px 11px 8px;border:1px solid rgba(255,255,255,.22)}
+
+/* Scroll reveals (only when JavaScript is running) */
+.js [data-reveal]{
+  opacity:0;
+  transform:translateY(28px);
+  filter:blur(6px);
+  transition:
+    opacity 1s var(--ease),
+    transform 1.1s var(--ease),
+    filter 1s var(--ease);
+  transition-delay:calc(var(--d,0) * 110ms);
+}
+.js [data-reveal].in{opacity:1;transform:none;filter:none}
+.js h2[data-reveal]{
+  filter:none;
+  clip-path:inset(0 0 100% 0);
+  transform:translateY(18px);
+  transition:clip-path 1.1s var(--ease), transform 1.1s var(--ease), opacity .6s ease;
+  transition-delay:calc(var(--d,0) * 110ms);
+}
+.js h2[data-reveal].in{clip-path:inset(-10% 0 -10% 0)}
+.js .steps:not(.in) li{--line:0}
+
+@media (max-width:900px){
+  .hero,.split{grid-template-columns:1fr;gap:40px}
+  .hero{padding:48px 0 72px}
+  .steps{grid-template-columns:1fr;gap:32px}
+  section.block{padding:76px 0}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .doc{padding:22px 20px 16px}
+  .ledger{grid-template-columns:1fr}
+  .ledger li:nth-child(2){border-top:0}
+  .row-head{padding:14px 16px}
+  .row-body p{padding-left:40px;padding-right:16px}
+  .bar .btn{padding:9px 16px;font-size:14px}
+  .logo{font-size:19px;padding:8px 12px 9px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+  .js [data-reveal]{opacity:1;transform:none;filter:none;clip-path:none}
+  .js .steps li{--line:1}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Polura home">Polura</a>
+    <a class="btn" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <h1 data-reveal>Know what every contract asks of you.</h1>
+      <p class="lede" data-reveal style="--d:1">Polura reads your public sector contracts and schedules, lists every obligation with the clause it came from, and shows which ones you can prove you’re meeting and which you can’t.</p>
+      <div data-reveal style="--d:2"><a class="btn large" href="#contact">Get in touch</a></div>
+      <p class="note" data-reveal style="--d:3">We’re building Polura now with suppliers to the NHS and the wider public sector.</p>
+    </div>
+
+    <div class="demo">
+      <div class="doc" aria-label="Example contract schedule" data-reveal style="--d:2">
+        <div class="doc-head">
+          <span class="doc-title">Schedule 2: Service levels</span>
+          <span class="doc-tag">Example contract</span>
+        </div>
+        <p class="clause"><span class="n">3.1</span><span>The Supplier shall <button class="ob" data-id="1" aria-pressed="false">achieve system availability of not less than 99.5% in each Service Period</button>, measured in accordance with Annex 1.</span></p>
+        <p class="clause"><span class="n">3.2</span><span>The Supplier shall <button class="ob" data-id="2" aria-pressed="false">provide a Performance Monitoring Report within ten Working Days</button> of the end of each Service Period.</span></p>
+        <p class="clause"><span class="n">4.1</span><span>The Supplier shall <button class="ob" data-id="3" aria-pressed="false">maintain Standards Met status under the Data Security and Protection Toolkit</button> throughout the Term.</span></p>
+        <p class="clause"><span class="n">4.2</span><span>The Supplier shall renew its professional indemnity insurance annually and <button class="ob" data-id="4" aria-pressed="false">provide a certificate within five Working Days of renewal</button>.</span></p>
+        <p class="doc-hint">Select a highlighted obligation to see its entry in the register.</p>
+      </div>
+
+      <ul class="register" aria-label="Obligations register" data-reveal style="--d:4">
+        <li class="register-head"><span>Obligations register</span><span>4 found</span></li>
+        <li class="row" data-id="1">
+          <button class="row-head" aria-expanded="false" aria-controls="d1">
+            <span class="dot ok"></span>
+            <span class="row-title">System availability of at least 99.5%</span>
+            <span class="row-status ok">Evidenced</span>
+            <span class="row-src">Clause 3.1</span>
+          </button>
+          <div class="row-body" id="d1"><div>
+            <p><strong>Linked evidence:</strong> November availability report, 99.8%.</p>
+            <p><strong>Next:</strong> December figures go into the next monthly report.</p>
+          </div></div>
+        </li>
+        <li class="row" data-id="2">
+          <button class="row-head" aria-expanded="false" aria-controls="d2">
+            <span class="dot due"></span>
+            <span class="row-title">Monthly performance report</span>
+            <span class="row-status due">Due 15 Jan</span>
+            <span class="row-src">Clause 3.2</span>
+          </button>
+          <div class="row-body" id="d2"><div>
+            <p><strong>Last sent:</strong> 12 December, on time.</p>
+            <p><strong>Next:</strong> December report due within ten Working Days.</p>
+          </div></div>
+        </li>
+        <li class="row" data-id="3">
+          <button class="row-head" aria-expanded="false" aria-controls="d3">
+            <span class="dot ok"></span>
+            <span class="row-title">Data Security and Protection Toolkit</span>
+            <span class="row-status ok">Evidenced</span>
+            <span class="row-src">Clause 4.1</span>
+          </button>
+          <div class="row-body" id="d3"><div>
+            <p><strong>Linked evidence:</strong> latest toolkit submission, Standards Met.</p>
+            <p><strong>Next:</strong> annual submission due 30 June.</p>
+          </div></div>
+        </li>
+        <li class="row" data-id="4">
+          <button class="row-head" aria-expanded="false" aria-controls="d4">
+            <span class="dot miss"></span>
+            <span class="row-title">Insurance certificate after renewal</span>
+            <span class="row-status miss">Missing</span>
+            <span class="row-src">Clause 4.2</span>
+          </button>
+          <div class="row-body" id="d4"><div>
+            <p><strong>No certificate found</strong> for the policy renewed on 1 November.</p>
+            <p><strong>Next:</strong> request it from your broker and send it to the buyer.</p>
+          </div></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap split">
+      <div class="prose">
+        <h2 data-reveal>Most obligations live in a spreadsheet, or in someone’s head.</h2>
+        <p data-reveal style="--d:1">A single public sector contract can hold dozens of commitments spread across the call-off terms, schedules and framework agreement. Keeping track of them usually falls to one contract manager.</p>
+        <p class="muted" data-reveal style="--d:2">When evidence goes missing, the cost shows up later as service credits, withheld payments, awkward contract reviews and weaker bids at retender.</p>
+      </div>
+      <ul class="ledger" aria-label="Examples of obligations Polura tracks">
+        <li data-reveal style="--d:1">Service levels and KPIs</li>
+        <li data-reveal style="--d:2">Service credits</li>
+        <li data-reveal style="--d:3">Performance reports</li>
+        <li data-reveal style="--d:4">Social value commitments</li>
+        <li data-reveal style="--d:5">Data Security and Protection Toolkit</li>
+        <li data-reveal style="--d:6">Clinical safety standards</li>
+        <li data-reveal style="--d:7">Cyber Essentials</li>
+        <li data-reveal style="--d:8">Insurance certificates</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block band">
+    <div class="wrap">
+      <h2 data-reveal>How it works</h2>
+      <ol class="steps" data-steps>
+        <li data-reveal style="--d:1">
+          <h3>Share your contracts</h3>
+          <p>Send us your call-off contract, schedules and framework terms. We pull out every obligation and link it to the clause it came from.</p>
+        </li>
+        <li data-reveal style="--d:2">
+          <h3>Link the evidence</h3>
+          <p>We match each obligation to the reports, certificates and records you already keep, and flag anything missing or out of date.</p>
+        </li>
+        <li data-reveal style="--d:3">
+          <h3>Stay ahead of the buyer</h3>
+          <p>See what’s due, what’s at risk and what you can prove, before anyone asks for it.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block cta" id="contact">
+    <div class="wrap split">
+      <h2 data-reveal>Help shape Polura.</h2>
+      <div class="prose">
+        <p data-reveal style="--d:1">We’re speaking to contract and compliance managers at NHS and public sector suppliers about how they track obligations today. If that’s you, we’d value twenty minutes of your time.</p>
+        <div data-reveal style="--d:2"><a class="btn large" href="mailto:contact.polura@gmail.com?subject=Polura%20chat">Get in touch</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo" aria-hidden="true">Polura</span>
+    <span>© 2026 Polura. polura.co.uk</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var header = document.querySelector('header');
+  var heroCopy = document.querySelector('.hero-copy');
+  var ticking = false;
+
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      var y = window.scrollY;
+      header.classList.toggle('scrolled', y > 8);
+      if (!reduce && heroCopy.classList.contains('settled')) {
+        var p = Math.min(y / 520, 1);
+        heroCopy.style.opacity = String(1 - p * 0.65);
+        heroCopy.style.transform = 'translateY(' + (-p * 36) + 'px)';
+      }
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // Hero copy only starts the scroll fade once its entrance has finished
+  setTimeout(function(){ heroCopy.classList.add('settled'); onScroll(); }, 1300);
+
+  // Reveal elements as they scroll into view
+  var targets = document.querySelectorAll('[data-reveal], [data-steps]');
+  if (reduce || !('IntersectionObserver' in window)) {
+    targets.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:0.15, rootMargin:'0px 0px -8% 0px'});
+    targets.forEach(function(el){ io.observe(el); });
+  }
+
+  // Contract and register interaction
+  var obs = document.querySelectorAll('.ob');
+  var rows = document.querySelectorAll('.row');
+  function select(id){
+    var current = document.querySelector('.row.open');
+    var same = current && current.dataset.id === id;
+    obs.forEach(function(b){ b.setAttribute('aria-pressed', (!same && b.dataset.id === id) ? 'true' : 'false'); });
+    rows.forEach(function(r){
+      var open = !same && r.dataset.id === id;
+      r.classList.toggle('open', open);
+      r.querySelector('.row-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  obs.forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.id); }); });
+  rows.forEach(function(r){ r.querySelector('.row-head').addEventListener('click', function(){ select(r.dataset.id); }); });
+  select('4');
+})();
+</script>
+</body>
+</html>
